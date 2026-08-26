@@ -1,0 +1,39 @@
+name: 🚀 Daily GitHub Streak Automator
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC (05:30 AM IST)
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub UI anytime
+
+permissions:
+  contents: write
+
+jobs:
+  daily-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Set up Git User
+        run: |
+          git config --global user.name "Ashutosh Kumar Yadav"
+          git config --global user.email "23053934@kiit.ac.in"
+
+      - name: 📝 Update Daily Engineering Activity Log
+        run: |
+          mkdir -p .activity
+          TODAY=$(date -u +"%Y-%m-%d")
+          TIMESTAMP=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+          echo "## ⚡ Daily Engineering Log - $TODAY" > .activity/latest.md
+          echo "Automated daily streak heartbeat recorded at $TIMESTAMP" >> .activity/latest.md
+          echo "Commit verified for Ashutosh Kumar Yadav (@kodeashu)" >> .activity/latest.md
+          echo "- Status: Active Developer Streak 🔥" >> .activity/latest.md
+
+      - name: 🚀 Commit & Push Changes
+        run: |
+          git add .activity/latest.md
+          TODAY=$(date -u +"%Y-%m-%d")
+          git commit -m "feat(streak): automated daily engineering sync [$TODAY] [skip ci]" || echo "No changes to commit"
+          git push origin main
